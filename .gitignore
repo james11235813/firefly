@@ -1,0 +1,31 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+sim_runs/
+shots/
+device_report.json
+*_connection_report.json
+drivers/*.zip
+drivers/CP210x/
+.research/
+firmware/*/.pio/
+
+# local / generated
+.claude/
+.oc-delegate/
+backups/
+outputs/
+firmware/*/src/idf_component.yml
+
+# videos and raw recordings stay off GitHub (see README)
+*.mkv
+*.mp4
+*.avi
+*.bin
+
+.mcp.json
+
+# strona (GitHub Pages) potrzebuje modeli 3D i filmów
+!website/models/*.bin
+!website/video/*.mp4

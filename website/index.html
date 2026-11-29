@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1a45">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Firefly – projekt</title>
+<meta name="description" content="Firefly – gaszenie płomienia świecy dźwiękiem: pomysł, sposób pomiaru, najważniejszy wynik, modele 3D, film i plany z dronem.">
+<meta property="og:title" content="Firefly – gaszenie ognia dźwiękiem">
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Fira+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--bg:#eef3ff;--ink:#0b1633;--mute:#4a5a85;--pri:#1d4ed8;--panel:#dde7ff;--rule:#0b1633;--ember:#1d4ed8;--hero:#2c5fe0;--hi:#ffffff;--ha:#ffb347;--onha:#0a1a45;--glow:#ffd27a;--pa:#f08a24;--pb:#ffd27a;--pc:#b45a0e;color-scheme:light;
+--rim:drop-shadow(1px 0 0 #ffd9a8) drop-shadow(-1px 0 0 #ffd9a8) drop-shadow(0 1px 0 #ffd9a8) drop-shadow(0 -1px 0 #ffd9a8)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070f26;--ink:#e6edff;--mute:#8fa0cc;--pri:#7aa8ff;--panel:#0d1a3d;--rule:#e6edff;--ember:#7aa8ff;--hero:#0a1a45;--hi:#f2f6ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070f26;--ink:#e6edff;--mute:#8fa0cc;--pri:#7aa8ff;--panel:#0d1a3d;--rule:#e6edff;--ember:#7aa8ff;--hero:#0a1a45;--hi:#f2f6ff;color-scheme:dark}
+:root{--cells:58;--ch:38;--k:4}
+@media (min-width:761px){:root{--k:5}}
+@media (min-width:1100px){:root{--k:7}}
+html{scroll-behavior:smooth;scroll-padding-top:calc(64px + env(safe-area-inset-top,0px));background:var(--hero);-webkit-text-size-adjust:100%;overscroll-behavior-y:none}
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a:active,button:active{opacity:.7}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.05rem/1.6 "Fira Sans",system-ui,sans-serif;transition:background .3s,color .3s}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,"Fira Sans",sans-serif;font-weight:700;text-transform:uppercase;margin:0;line-height:.9}
+::selection{background:var(--ember);color:var(--bg)}
+a:focus-visible,button:focus-visible,canvas:focus-visible{outline:3px solid var(--ember);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto}
+.top{position:sticky;top:0;z-index:10;background:var(--hero);color:var(--hi);padding:env(safe-area-inset-top,0px) 1.25rem 0;border-bottom:1px solid color-mix(in srgb,var(--hi) 18%,transparent)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:60px}
+.brand{font:700 1.6rem "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;letter-spacing:.06em;color:inherit;text-decoration:none;display:flex;align-items:center;gap:.7rem}
+.mark{display:block;width:calc(var(--cells)*1px);height:auto;image-rendering:pixelated;filter:var(--rim)}
+.fbrand{display:flex;align-items:center;gap:.9rem}
+.top nav{display:flex;align-items:center;gap:.25rem}
+.top nav a{color:inherit;text-decoration:none;font-weight:600;font-size:.95rem;padding:.35rem .7rem;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+.top nav a:hover{border-color:var(--ha)}
+.top nav a[aria-current]{border-color:var(--ha)}
+.mode{display:flex;align-items:center;gap:.6rem;font-size:.9rem;font-weight:600}
+.sw{position:relative;width:52px;height:30px;border-radius:15px;border:2px solid var(--hi);background:transparent;cursor:pointer;padding:0;flex:none;transition:background .2s,border-color .2s}
+.sw::before{content:"";position:absolute;inset:-8px}
+.sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--hi);transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s}
+.sw[aria-checked="true"]{background:var(--ha);border-color:var(--ha)}
+.sw[aria-checked="true"] i{transform:translateX(22px);background:var(--onha)}
+.tabs{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:color-mix(in srgb,var(--hero) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid color-mix(in srgb,var(--hi) 18%,transparent);padding:0 .5rem env(safe-area-inset-bottom,0px)}
+.tabs a{flex:1;min-height:56px;display:grid;place-items:center;color:color-mix(in srgb,var(--hi) 62%,transparent);text-decoration:none;font-weight:600;font-size:.82rem;position:relative}
+.tabs a[aria-current]{color:var(--hi)}
+.tabs a[aria-current]::before{content:"";position:absolute;top:0;left:calc(50% - 14px);width:28px;height:3px;background:var(--ha)}
+.hero{background:var(--hero);color:var(--hi);position:relative;overflow:hidden;padding:2.5rem 1.25rem 1.5rem}
+.hero::after{content:"";position:absolute;right:-6%;bottom:-48%;width:min(52vw,560px);aspect-ratio:1;border-radius:50%;background:linear-gradient(172deg,var(--pa) 0 18%,var(--pb) 18% 25%,var(--pa) 25% 44%,var(--pc) 44% 51%,var(--pa) 51% 70%,var(--pb) 70% 76%,var(--pa) 76%)}
+.hero .wrap{position:relative;z-index:1}
+.intro{position:absolute;left:0;top:0;max-width:44ch;z-index:2}
+.intro p{max-width:48ch;margin:0 0 1rem;font-size:1.15rem}
+.btn{display:inline-block;background:var(--ha);color:var(--onha);font:700 1.05rem "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:.7rem 1.4rem;text-decoration:none;transition:background .15s}
+.btn:hover{filter:brightness(1.12)}
+.logo{position:relative;display:block;line-height:0}
+.logo::before{content:"";position:absolute;inset:-10% -12%;background:radial-gradient(closest-side,rgba(255,160,50,.5),rgba(232,80,26,.14) 58%,transparent 78%)}
+.logo img{display:block;position:relative;width:calc(var(--cells)*var(--k)*1px);height:auto;image-rendering:pixelated;filter:var(--rim)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.perch{display:flex;justify-content:flex-end;align-items:flex-end;min-height:max(calc(var(--ch)*var(--k)*1px),260px);margin-bottom:-.1em;padding-right:2%}
+
+.title{font-size:clamp(5.5rem,25vw,20rem);margin-top:0}
+.title h1{font-size:1em;line-height:.8;white-space:nowrap}
+.ghost{white-space:nowrap;font:700 1em/.85 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;text-transform:uppercase;margin-top:.02em;padding-bottom:.06em;color:transparent;-webkit-text-stroke:2px var(--ha)}
+section{padding:clamp(3.5rem,8vw,6.5rem) 1.25rem;border-bottom:1px solid var(--rule)}
+.big{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:2rem;align-items:end}
+.big h2,h2.hl{font-size:clamp(3rem,9vw,7.5rem);overflow-wrap:break-word;color:var(--pri)}
+.big p{margin:0;max-width:40ch}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:1.5rem;padding:1.2rem 0;border-top:1px solid var(--rule)}
+.rows li:last-child{border-bottom:1px solid var(--rule)}
+.rows b{font:700 1.7rem/1 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;text-transform:uppercase}
+.rows p{margin:0;color:var(--mute);max-width:60ch}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:1.5rem}
+.model{margin:0;position:relative;background-color:var(--panel);background-image:linear-gradient(color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1px);background-size:24px 24px}
+@media (hover:hover){.model:hover::after{opacity:1}}
+@media (hover:none){.model::after{opacity:.75}}
+.model::after{content:"powiększ";position:absolute;top:.6rem;right:.8rem;font-size:.8rem;color:var(--mute);opacity:0;transition:opacity .2s;pointer-events:none}
+
+.model canvas{display:block;width:100%;height:290px;cursor:zoom-in;touch-action:pan-y}
+.model figcaption{padding:.8rem 1rem;border-top:1px solid var(--rule);font-weight:600;display:flex;justify-content:space-between;gap:.5rem}
+.model figcaption span{color:var(--mute);font-weight:400;font-size:.9rem}
+.stats{display:flex;gap:3rem;flex-wrap:wrap;margin-top:1.5rem}
+.stats b{display:block;font:700 3.6rem/1 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;color:var(--ember)}
+.stats span{color:var(--mute);font-size:.9rem}
+h2.hl{line-height:.95}
+h2.hl span{background:var(--pri);color:var(--bg);padding:0 .1em}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.ph{aspect-ratio:1;background:var(--panel);display:grid;place-items:center;font:700 6rem "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;color:var(--ember)}
+.person h3{font-size:2.2rem;margin:.8rem 0 .3rem;color:var(--pri)}
+.person p{margin:0;color:var(--mute)}
+footer{background:var(--hero);color:var(--hi);padding:2.5rem 1.25rem calc(2.5rem + env(safe-area-inset-bottom,0px))}
+footer .wrap{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;flex-wrap:wrap}
+footer{position:relative;overflow:hidden}footer .wrap{position:relative;z-index:1}
+footer strong{font:700 3rem/1 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;letter-spacing:.04em;color:transparent;-webkit-text-stroke:1.5px var(--ha)}
+footer p{margin:0;opacity:.7;font-size:.9rem}
+.lbk{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:fade .3s ease both}
+.lbk::before{content:"";position:absolute;inset:auto 0 0;height:55%;background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--ember) 35%,transparent),transparent 70%);pointer-events:none}
+.lb{position:relative;width:min(96vw,1000px);animation:pop .4s cubic-bezier(.2,.8,.2,1) both}
+.lb canvas{display:block;width:100%;height:min(78vh,720px);height:min(78dvh,720px);cursor:grab;touch-action:none}
+.lb canvas:active{cursor:grabbing}
+.lb-x{position:absolute;top:calc(.9rem + env(safe-area-inset-top,0px));right:.9rem;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--ink);font:300 2rem/1 "Instrument Sans",sans-serif;cursor:pointer;transition:color .15s,background .15s}
+.lb-x:hover{color:var(--ember);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.lb-t{position:absolute;left:1.25rem;top:calc(1.2rem + env(safe-area-inset-top,0px));font:800 1.2rem "Bricolage Grotesque",sans-serif}
+.lb-h{position:absolute;left:0;right:0;bottom:calc(1.25rem + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mute);font-size:.9rem}
+.lbk.out{animation:fadeout .22s ease both}.lbk.out .lb{animation:popout .22s ease both}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+@keyframes popout{to{transform:scale(.85);opacity:0}}
+@keyframes fade{from{opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+@media (max-width:760px){.big,.rows li{grid-template-columns:1fr}.rows li{gap:.4rem}.models,.people{grid-template-columns:1fr}.model canvas{height:260px}.top .dsk{display:none}.tabs{display:flex}.hero::after{bottom:-30%;width:70vw}.intro{position:static;max-width:none}.perch{min-height:0;margin-top:1rem}.btn{padding:.85rem 1.4rem}footer{padding-bottom:calc(5rem + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.perch .logo,.logo::before,.lb,.lbk,.lbk.out,.lbk.out .lb{animation:none}.model,.sw i,body{transition:none}}
+.skip{position:absolute;left:-999px;top:0}.skip:focus{left:1rem;top:1rem;z-index:50;background:var(--ha);color:var(--onha);padding:.5rem 1rem;font-weight:600}
+.top::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;width:calc(var(--p,0)*100%);background:var(--ha)}
+.facts{background:var(--hero);color:var(--hi);padding:0 1.25rem 2.75rem}
+.facts ul{list-style:none;margin:0 auto;padding:1.5rem 0 0;max-width:1180px;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;border-top:1px solid color-mix(in srgb,var(--hi) 25%,transparent)}
+.facts b{display:block;font:700 clamp(2.8rem,6vw,4.8rem)/1 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;color:var(--ha)}
+.facts span{font-size:.95rem;opacity:.85}
+.steps{list-style:none;margin:2.5rem 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+.steps li{position:relative;padding-top:1.4rem;border-top:3px solid var(--rule)}
+.steps li::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--panel);border:3px solid var(--rule)}
+.steps li.done,.steps li.now{border-top-color:var(--pri)}
+.steps li.done::before{background:var(--pri);border-color:var(--pri)}
+.steps li.now::before{background:var(--ember);border-color:var(--ember);box-shadow:0 0 0 5px color-mix(in srgb,var(--ember) 25%,transparent)}
+.steps b{display:block;font:700 1.7rem/1 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;text-transform:uppercase}
+.steps small{display:block;color:var(--mute);margin-top:.35rem;font-size:.9rem}
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.model.nogl::before{content:"Podgląd 3D niedostępny na tym urządzeniu";position:absolute;inset:0 0 44px;display:grid;place-items:center;text-align:center;padding:1rem;color:var(--mute)}
+.model.nogl canvas{visibility:hidden}
+.lb-s{position:absolute;top:50%;width:48px;height:48px;margin-top:-24px;border:0;border-radius:50%;background:transparent;color:var(--ink);font:300 2.4rem/1 sans-serif;cursor:pointer;transition:color .15s,background .15s}
+.lb-p{left:.6rem}.lb-n{right:.6rem}.lb-s:hover{color:var(--ember);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.contact a{color:inherit}#copy{background:none;border:1px solid currentColor;color:inherit;font:inherit;padding:.3rem .8rem;cursor:pointer;margin-left:.5rem}
+@media (max-width:760px){.facts ul,.steps{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+.mono{font:500 .78rem/1.2 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase}
+.sec{margin:0 0 1.2rem;color:var(--pri)}
+.rows .n{display:block;color:var(--mute);margin-bottom:.45rem}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--hi) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--hi) 8%,transparent) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:linear-gradient(#000,transparent 85%);mask-image:linear-gradient(#000,transparent 85%)}
+.ghost{background:linear-gradient(var(--ha),var(--ha)) 0 100%/100% calc(var(--hp,0)*100%) no-repeat;-webkit-background-clip:text;background-clip:text}
+.perch .logo{animation:bob 5s ease-in-out infinite}
+.mt{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.2rem}
+.mt button{font:inherit;font-weight:600;background:none;color:inherit;border:1px solid var(--rule);padding:.45rem 1rem;cursor:pointer;transition:background .15s,color .15s}
+.mt button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+/* --- rozszerzenia strony (przeglądarka złożeń, galerie, wideo) --- */
+@media (max-width:980px) and (min-width:761px){.top nav a{padding:.35rem .4rem;font-size:.88rem}.mode span{display:none}}
+.steps{grid-template-columns:repeat(4,1fr)}
+.viewer{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1.5rem;margin-top:1.5rem;align-items:start}
+.viewer .model canvas{height:460px}
+.mgrp{margin:0 0 .4rem;color:var(--mute)}
+.rank-note{margin:-.4rem 0 1rem;color:var(--mute);font-size:.85rem}
+.vt .mt button small{color:var(--mute);font-weight:400;margin-right:.15rem}
+.vt .mt{margin-bottom:.9rem}
+.vt .mt button{padding:.4rem .75rem;font-size:.95rem}
+.vz{position:absolute;left:.6rem;top:.6rem;display:flex;gap:.35rem;z-index:1}
+.vz button{width:36px;height:36px;border:1px solid var(--rule);background:color-mix(in srgb,var(--bg) 70%,transparent);color:var(--ink);font:600 1.15rem/1 "Fira Sans",sans-serif;cursor:pointer;padding:0}
+.vz button:hover{background:var(--ink);color:var(--bg)}
+.vload{position:absolute;inset:0 0 50px;display:grid;place-items:center;color:var(--mute);pointer-events:none;font-size:.95rem}
+.vload[hidden]{display:none}
+.lg{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:.6rem 1rem;border-top:1px solid var(--rule);font-size:.85rem;color:var(--mute)}
+.lg span{display:inline-flex;align-items:center;gap:.4rem}
+.lg i{display:inline-block;width:.85em;height:.85em;border-radius:2px}
+.vkey{display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin:0 0 1rem}
+.vkey b{font:700 3.4rem/1 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;color:var(--ember)}
+.vkey span{color:var(--mute);font-size:.95rem;max-width:30ch}
+.vinfo h3{font-size:2.2rem;color:var(--pri);margin:0 0 .3rem}
+.vinfo .sub{margin:0 0 1rem;color:var(--mute)}
+.lb .vlbar{position:absolute;left:0;right:0;top:calc(3.4rem + env(safe-area-inset-top,0px));text-align:center;color:var(--mute);font-size:.9rem;padding:0 4rem}
+.shot{margin:0}
+.shot button{display:block;width:100%;padding:0;border:1px solid color-mix(in srgb,var(--rule) 30%,transparent);background:#fff;cursor:zoom-in;position:relative}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;background:#fff}
+.shot figcaption{padding:.6rem 0 0;color:var(--mute);font-size:.92rem}
+.shot figcaption b{color:var(--ink);font-weight:600}
+.lb.pic{width:min(96vw,1400px)}
+.lb.pic img{display:block;max-width:100%;max-height:min(80vh,900px);max-height:min(80dvh,900px);margin:0 auto;background:#fff;object-fit:contain}
+.lb.pic .cap{text-align:center;color:var(--mute);font-size:.9rem;margin-top:.6rem}
+.vid{margin-top:1.5rem;background:#000}
+.vid video{display:block;width:100%;max-height:72vh;background:#000}
+.vids{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+.vids figcaption{color:var(--mute);font-size:.92rem;padding-top:.6rem}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-top:2rem}
+@media (max-width:420px){.mode span{display:none}.top .brand{font-size:1.15rem}}
+.kick{font:700 1.7rem/1.1 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;text-transform:uppercase;color:var(--pri);margin:2.5rem 0 .4rem}
+#automat .vid figcaption a{color:inherit}
+.links a,.links .lk{display:block;border-top:3px solid var(--pri);padding:1rem 0 0;color:inherit;text-decoration:none}
+.links a b,.links .lk b{display:block;font:700 1.9rem/1 "Barlow Condensed","Arial Narrow","Roboto Condensed",Impact,sans-serif;text-transform:uppercase;color:var(--pri);margin-bottom:.4rem}
+.links a span,.links .lk span{color:var(--mute)}
+.links a:hover b{text-decoration:underline}
+#dron,#pomysl,#wynik{background:var(--panel)}
+.shot.one{max-width:900px;margin-top:2.5rem}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin-top:1rem}
+.photos .shot img{aspect-ratio:4/3;object-fit:cover;background:#111}
+@media (max-width:760px){.photos{grid-template-columns:1fr}}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:2.5rem;align-items:center}
+.split h2.hl{font-size:clamp(3rem,7vw,6rem);margin-bottom:1.5rem}
+.split p{margin:0 0 1rem;max-width:46ch}
+.split .lead{font-size:1.25rem}
+.tag{display:inline-block;font:500 .72rem/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid currentColor;padding:.25rem .45rem;margin-left:.4rem;vertical-align:middle;color:var(--mute)}
+.fund{margin-top:2.5rem;padding-top:1rem;border-top:1px solid var(--rule);color:var(--mute);max-width:80ch}
+footer .fnd{flex-basis:100%;max-width:90ch}
+@media (max-width:760px){
+  .viewer,.vids,.links,.split{grid-template-columns:1fr}
+  .viewer .model canvas{height:340px}
+  .steps{grid-template-columns:1fr 1fr}
+  .vkey b{font-size:2.8rem}
+  .lb .vlbar{padding:0 3.5rem}
+}
+/* telefony z powiększoną czcionką (np. przeglądarka w Messengerze): nic nie może wyjść poza ekran */
+.steps,.facts ul{grid-template-columns:repeat(4,minmax(0,1fr))}
+.steps small,.big p,.rows p,figcaption,.facts span{overflow-wrap:break-word}
+.steps b,h2,h3{overflow-wrap:break-word;hyphens:auto}
+@media (max-width:760px){.steps,.facts ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<a class="skip" href="#start">Przejdź do treści</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#hero"><img class="mark" src="img/logo.png" width="58" height="38" alt="">FIREFLY</a>
+  <nav class="dsk" aria-label="Szybkie linki"><a href="#pomysl">Pomysł</a><a href="#jak">Jak działa</a><a href="#automat">Automat</a><a href="#wynik">Wynik</a><a href="#modele">Modele 3D</a><a href="#film">Film</a><a href="#dron">Dron</a><a href="#o-nas">O projekcie</a></nav>
+  <div class="mode"><span>Ciemny</span><button class="sw" id="theme" type="button" role="switch" aria-checked="false" aria-label="Ciemny motyw"><i></i></button></div>
+</div></header>
+<nav class="tabs" aria-label="Sekcje"><a href="#hero">Start</a><a href="#pomysl">Pomysł</a><a href="#wynik">Wynik</a><a href="#modele">Modele</a><a href="#dron">Dron</a></nav>
+
+<main id="start">
+<div class="hero" id="hero"><div class="wrap">
+  <div class="intro">
+    <div>
+      <p>Firefly gasi płomień świecy dźwiękiem. Jeden stały głośnik, wymienne nasadki drukowane w 3D i jedno pytanie: ile watów potrzeba, żeby zgasić świecę z 1,2 m?</p>
+      <a class="btn" href="#pomysl">Zobacz, o co chodzi</a>
+    </div>
+  </div>
+  <div class="title"><div class="perch"><span class="logo"><img src="img/logo.png" width="58" height="38" alt="Logo Firefly: dron z płomieniami"></span></div><h1>Firefly</h1><div class="ghost" aria-hidden="true">Firefly</div></div>
+</div></div>
+
+<div class="facts"><ul><li><b>90 W</b><span>mediana mocy wygaszenia świecy z 1,2 m (nasadka P21)</span></li><li><b>−36 %</b><span>mocy względem węższej nasadki P20</span></li><li><b>74/74</b><span>wygaszeń wykrytych automatycznie przez detektor</span></li><li><b>41</b><span>serii pomiarowych</span></li></ul></div>
+
+<section id="pomysl"><div class="wrap">
+  <p class="sec mono">01 — Problem i pomysł</p>
+  <div class="big"><h2>Gasimy dźwiękiem</h2><p>Chcemy zgasić mały płomień bez wody i bez proszku, a potem sprawdzić, ile energii to naprawdę kosztuje.</p></div>
+  <ul class="rows">
+    <li><b><span class="mono n">01</span>Dlaczego dźwięk</b><p>Niski dźwięk to szybkie drgania powietrza. Przy odpowiedniej mocy zrywają płomień i nie zostawiają wody ani piany.</p></li>
+    <li><b><span class="mono n">02</span>Co testujemy</b><p>Jeden stały głośnik i wymienne nasadki oraz komory drukowane w 3D. Szukamy tej, która zgasi świecę z ok. 1,2 m najmniejszą mocą.</p></li>
+    <li><b><span class="mono n">03</span>Jak mierzymy</b><p>Kamera termowizyjna wykrywa chwilę zgaśnięcia. Watomierz, którego protokół odczytaliśmy sami, mówi, ile watów to kosztowało.</p></li>
+  </ul>
+</div></section>
+
+<section id="jak"><div class="wrap">
+  <p class="sec mono">02 — Jak to działa</p>
+  <div class="big"><h2>Jedna próba</h2><p>Każda próba przebiega tak samo. Nasza aplikacja pomiarowa SonicFire steruje dźwiękiem i jednocześnie zapisuje odczyty ze wszystkich przyrządów, zsynchronizowane w czasie.</p></div>
+  <ol class="steps"><li class="done"><b>Dźwięk</b><small>Aplikacja gra sinus 40–65 Hz i stopniowo podgłaśnia.</small></li><li class="done"><b>Nasadka</b><small>Głośnik z wymienną nasadką celuje w świecę ok. 1,2 m dalej.</small></li><li class="done"><b>Zgaśnięcie</b><small>Kamera termowizyjna wykrywa chwilę wygaszenia.</small></li><li class="now"><b>Moc</b><small>Watomierz podaje moc ponad stan jałowy w tej chwili.</small></li></ol>
+  <figure class="shot one"><button type="button" aria-label="Powiększ schemat architektury systemu"><img src="img/architektura_systemu.png" loading="lazy" width="2115" height="1357" alt="Schemat systemu pomiarowego: urządzenia i strumienie danych zbierane przez aplikację"></button><figcaption><b>Architektura systemu.</b> Urządzenia i dane, które zbiera aplikacja. Watomierz odczytujemy przez bierny podsłuch UART.</figcaption></figure>
+  <h3 class="kick">Stanowisko na zdjęciach</h3>
+  <div class="photos">
+    <figure class="shot"><button type="button" aria-label="Powiększ zdjęcie: Stanowisko w garażu"><img src="img/foto_stanowisko.jpg" loading="lazy" width="1600" height="1067" alt="Stanowisko w garażu. Głośnik z komorą P60 na stojaku, laptop z aplikacją, miernik SL-451 na statywie i nakładki gotowe do wymiany."></button><figcaption><b>Stanowisko w garażu.</b> Głośnik z komorą P60 na stojaku, laptop z aplikacją, miernik SL-451 na statywie i nakładki gotowe do wymiany.</figcaption></figure>
+    <figure class="shot"><button type="button" aria-label="Powiększ zdjęcie: Nakładki z drukarki 3D"><img src="img/foto_nakladki.jpg" loading="lazy" width="1600" height="1576" alt="Nakładki z drukarki 3D. Dysze, komory, pokrywy z szyjkami i przesłony."></button><figcaption><b>Nakładki z drukarki 3D.</b> Dysze, komory, pokrywy z szyjkami i przesłony.</figcaption></figure>
+    <figure class="shot"><button type="button" aria-label="Powiększ zdjęcie: Tor mocy w trakcie testu"><img style="object-position:center 72%" src="img/foto_wzmacniacz_z_gory.jpg" loading="lazy" width="1200" height="1600" alt="Tor mocy w trakcie testu. Zasilacz 48 V, wzmacniacz, moduł przekaźnika i watomierz VAX-1030."></button><figcaption><b>Tor mocy w trakcie testu.</b> Zasilacz 48 V, wzmacniacz, moduł przekaźnika i watomierz VAX-1030.</figcaption></figure>
+    <figure class="shot"><button type="button" aria-label="Powiększ zdjęcie: Wzmacniacz na zasilaczu"><img src="img/foto_wzmacniacz_zasilacz.jpg" loading="lazy" width="1600" height="1074" alt="Wzmacniacz na zasilaczu. Wzmacniacz z chłodzeniem zamontowany na zasilaczu 48 V."></button><figcaption><b>Wzmacniacz na zasilaczu.</b> Wzmacniacz z chłodzeniem zamontowany na zasilaczu 48 V.</figcaption></figure>
+    <figure class="shot"><button type="button" aria-label="Powiększ zdjęcie: Montaż elektroniki"><img src="img/foto_montaz.jpg" loading="lazy" width="1600" height="1332" alt="Montaż elektroniki. Składanie wzmacniacza i modułu przekaźnika."></button><figcaption><b>Montaż elektroniki.</b> Składanie wzmacniacza i modułu przekaźnika.</figcaption></figure>
+    <figure class="shot"><button type="button" aria-label="Powiększ zdjęcie: ESP32 zapalarki"><img src="img/foto_esp32_zapalarka.jpg" loading="lazy" width="1600" height="1067" alt="ESP32 zapalarki. Mikrokontroler, który na polecenie aplikacji włącza zapalarkę łukową."></button><figcaption><b>ESP32 zapalarki.</b> Mikrokontroler, który na polecenie aplikacji włącza zapalarkę łukową.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="automat"><div class="wrap">
+  <p class="sec mono">03 — Pełna automatyzacja</p>
+  <div class="big"><h2>Testy bez człowieka</h2><p>Zapalarka łukowa sterowana przez ESP32 sama zapala świecę przed testem i po każdym zgaśnięciu. Cały cykl działa bez udziału człowieka.</p></div>
+  <figure class="vid" style="margin:1.5rem 0 0;background:none"><video controls preload="metadata" playsinline src="video/FireFly_T57_automatyczny.mp4" poster="img/poster_T57.jpg" style="display:block;width:100%;background:#000"></video><figcaption>Test T57 (29 XI), tempo ×2: zapalenie, trzy częstotliwości, trzy zgaśnięcia i dwa ponowne zapalenia w 71 s. <b>Uwaga:</b> to szybki test zapalarki. Moce i głośności widoczne w filmie nie są miarodajne i nie wliczamy ich do żadnych porównań. <a href="https://drive.google.com/drive/folders/16ncf_RcFVyG5ffjZ5s34WI5Q95wj71sE" target="_blank" rel="noopener">Dane i nagrania tego testu ↗</a></figcaption></figure>
+  <ul class="rows">
+    <li><b><span class="mono n">01</span>Co się dzieje</b><p>Aplikacja sprawdza kamerą termowizyjną, czy świeca płonie. Jeśli nie, zapala ją, czeka, aż płomień się ustali, i dopiero wtedy włącza dźwięk. Po wykrytym zgaśnięciu robi to samo przed następną częstotliwością.</p></li>
+    <li><b><span class="mono n">02</span>Wynik testu</b><p>W T57 każde z trzech zapaleń udało się za pierwszym razem, a wszystkie trzy zgaśnięcia aplikacja wykryła i potwierdziła sama. Był to szybki test zapalarki, a nie seria pomiarowa, dlatego jego wyników mocy nie porównujemy z innymi.</p></li>
+    <li><b><span class="mono n">03</span>Co to daje</b><p>Do tej pory świecę zapalaliśmy ręcznie przed każdą próbą, więc seria trwała długo i zależała od operatora. Teraz można zaplanować dziesiątki prób z rzędu, a wyniki są bardziej powtarzalne. Dzięki temu dalsze etapy projektu przeprowadzimy o wiele szybciej.</p></li>
+  </ul>
+</div></section>
+
+<section id="wynik"><div class="wrap">
+  <p class="sec mono">04 — Najważniejszy wynik</p>
+  <div class="split">
+    <div>
+      <h2 class="hl"><span>−36 %</span> mocy</h2>
+      <p class="lead">Szersza dysza P21 (24 mm) gasi świecę przy ok. 36 % mniejszej mocy niż P20 (16 mm): mediana 90 W wobec 140 W, z 15 i 18 prób.</p>
+      <p>Dysza P22 (40 mm) zgasiła płomień 6 razy na 6 przy 45–55 Hz, z medianą 110 W. Pełne wyniki opisujemy w raporcie konkursowym.</p>
+    </div>
+    <figure class="shot"><button type="button" aria-label="Powiększ wykres: P21 a P20"><img src="img/wynik_P20_vs_P21.png" loading="lazy" width="1776" height="1164" alt="Wykres mocy wygaszenia dla dysz P20 i P21 przy 45, 50 i 55 Hz"></button><figcaption><b>P21 a P20.</b> Moc w chwili zgaśnięcia. Niżej znaczy lepiej.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="modele"><div class="wrap">
+  <p class="sec mono">05 — Modele 3D</p>
+  <div class="big"><h2>Nasadki i komory</h2><p>Wybierz złożenie. Przeciągnij, aby obrócić, przyciski + / − przybliżają. Kliknij model, aby go powiększyć.</p></div>
+  <div class="viewer" id="zlozenia">
+    <figure class="model" id="viewer"><canvas tabindex="0" aria-label="Model 3D wybranego złożenia, obracany myszką"></canvas>
+      <div class="vz"><button type="button" data-z="1" aria-label="Przybliż">+</button><button type="button" data-z="-1" aria-label="Oddal">−</button><button type="button" data-z="0" aria-label="Widok domyślny">⟲</button></div>
+      <div class="vload" aria-live="polite">Wczytywanie modelu…</div>
+      <div class="lg" aria-hidden="true"><span><i style="background:#4b5260"></i>głośnik i uszczelki</span><span><i style="background:#4d86ff"></i>części drukowane w 3D</span><span><i style="background:#ffb347"></i>wylot</span></div>
+      <figcaption><span id="vcap-t" style="color:inherit;font-weight:600;font-size:inherit">P11+P21</span><span id="vcap-s">rura + dysza 24 mm</span></figcaption></figure>
+    <div class="vt">
+      <p class="mgrp mono">Od najlepszej do najsłabszej</p>
+      <div class="mt" role="tablist" aria-label="Złożenia od najlepszego do najsłabszego" data-grp="a"></div>
+      <p class="rank-note">Kolejność orientacyjna: łączy pełne próby gaszenia i szybki przegląd przy 26 % głośności. Szczegóły w raporcie.</p>
+      <div class="vinfo" role="tabpanel" id="vpanel" aria-live="polite">
+        <h3 id="v-name">P11+P21</h3>
+        <p class="sub" id="v-sub">rura + dysza 24 mm</p>
+        <div class="vkey"><b id="v-key">90 W</b><span id="v-keyl">mediana wygaszenia</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="film"><div class="wrap">
+  <p class="sec mono">06 — Film</p>
+  <div class="big"><h2>Zobacz, jak gaśnie</h2><p>Nagrania z kamery termowizyjnej i wideo z prób.</p></div>
+  <div class="vids">
+    <figure class="vid" style="margin:1.5rem 0 0;background:none"><video controls preload="metadata" playsinline src="video/FireFly_highlights.mp4" poster="img/poster_highlights.jpg" style="display:block;width:100%;background:#000"></video><figcaption>Najciekawsze momenty z testów.</figcaption></figure>
+    <figure class="vid" style="margin:1.5rem 0 0;background:none"><video controls preload="metadata" playsinline src="video/FireFly_T23_vs_T24_45Hz.mp4" poster="img/poster_T23_T24.jpg" style="display:block;width:100%;background:#000"></video><figcaption>Dysza P21 i P20 przy 45 Hz na tej samej świecy.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="dron"><div class="wrap">
+  <p class="sec mono">07 — Dron i społeczeństwo</p>
+  <div class="big"><h2>Gaśnica, która lata</h2><p>Docelowo moduł akustyczny ma polecieć na dronie.</p></div>
+  <ul class="rows">
+    <li><b><span class="mono n">01</span>Stan</b><p>Dron już istnieje. Moduł akustyczny (głośnik z nasadką) nie jest jeszcze na nim zamontowany.</p></li>
+    <li><b><span class="mono n">02</span>Pomysł<span class="tag">hipoteza</span></b><p>Stacje dronów gęstsze niż sieć remiz. Dron z kamerą termowizyjną wcześnie wykrywa mały płomień i szybko dociera na miejsce, zanim ogień się rozwinie.</p></li>
+    <li><b><span class="mono n">03</span>Granice</b><p>Dron nie zastąpi wody ani strażaków. Dźwięk ma sens przy małych płomieniach, w zarodku pożaru.</p></li>
+  </ul>
+</div></section>
+
+<section id="o-nas"><div class="wrap">
+  <p class="sec mono">08 — O projekcie</p>
+  <div class="big"><h2>O projekcie</h2><p>Firefly to projekt uczniowski w konkursie Naukolatek 2026. Ta strona to krótki przegląd. Pełne wyniki są w raporcie konkursowym.</p></div>
+  <h3 class="kick">Przebieg projektu</h3>
+  <ul class="rows">
+    <li><b><span class="mono n">01</span>Czas</b><p>Projekt trwał dwa miesiące, od października do końca listopada 2026. Część zamówionych elementów dotarła z opóźnieniem, więc większość pomiarów wykonaliśmy w listopadzie.</p></li>
+    <li><b><span class="mono n">02</span>Stanowisko</b><p>Zbudowaliśmy od zera stanowisko pomiarowe: własną aplikację, odczyt watomierza przez rozpracowany protokół, kamerę termowizyjną z automatycznym detektorem zgaśnięcia i zapalarkę.</p></li>
+    <li><b><span class="mono n">03</span>Wyniki</b><p>Wydrukowaliśmy 14 nakładek i komór, przeprowadziliśmy 41 serii pomiarowych i pokazaliśmy, że kształt nakładki wyraźnie zmienia potrzebną moc: szersza dysza gasi przy ok. 36 % mniejszej mocy.</p></li>
+    <li><b><span class="mono n">04</span>Podsumowanie</b><p>Mimo opóźnień w dostawach wszystko poszło dobrze: każda część stanowiska działa, a ostatni test przeszedł w pełni automatycznie. Następne kroki to porównanie głośników i montaż modułu na dronie.</p></li>
+  </ul>
+  <div class="links">
+    <a href="https://drive.google.com/drive/folders/1UIrU0VhuDsWqI1Uy_44aF03QFuN_-Pwo" target="_blank" rel="noopener"><b>Dane pomiarowe ↗</b><span>Folder na Dysku Google z danymi ze wszystkich serii pomiarowych.</span></a>
+    <a href="https://drive.google.com/drive/folders/16ncf_RcFVyG5ffjZ5s34WI5Q95wj71sE" target="_blank" rel="noopener"><b>Test automatyczny T57 ↗</b><span>Dane i nagrania z szybkiego testu zapalarki. Wyniki niemiarodajne, poza porównaniami.</span></a>
+    <a href="https://github.com/james11235813/firefly" target="_blank" rel="noopener"><b>Kod na GitHubie ↗</b><span>Aplikacja pomiarowa SonicFire, firmware ESP32, schematy i modele 3D.</span></a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap"><span class="fbrand"><img class="mark" src="img/logo.png" width="58" height="38" alt=""><strong>Firefly</strong></span><p>© 2026 Projekt Firefly.</p><p class="fnd">Projekt zrealizowany w ramach konkursu „NAUKOLATEK – Nastoletni Naukowiec”, finansowanego ze środków Ministra Nauki i Szkolnictwa Wyższego w ramach zadania „Politechniczna Sieć VIA CARPATIA”.</p></div></footer>
+
+<script>
+(function(){
+  var d=document.documentElement,b=document.getElementById('theme');
+  function cur(){return d.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}
+  function set(t,save){d.dataset.theme=t;b.setAttribute('aria-checked',t==='dark');if(save){try{localStorage.setItem('fftheme',t)}catch(e){}}}
+  var s=null;try{s=localStorage.getItem('fftheme')}catch(e){}
+  set(s==='dark'||s==='light'?s:cur());
+  b.addEventListener('click',function(){set(cur()==='dark'?'light':'dark',true);try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}});
+})();
+</script>
+<script>(function(){var t=document.querySelector(".title");if(!t)return;var h=t.querySelector("h1");function fit(){t.style.fontSize="";var cs=parseFloat(getComputedStyle(t).fontSize),w=h.scrollWidth,W=t.clientWidth;if(w>W)t.style.fontSize=(cs*W/w*.98)+"px"}fit();addEventListener("resize",fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit)})();</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('nav a'));
+  var secs=[].slice.call(document.querySelectorAll('#hero,section[id]')),tk=false;
+  function upd(){tk=false;var y=innerHeight*.4,cur=secs[0];
+    secs.forEach(function(s){if(s.getBoundingClientRect().top<=y)cur=s});
+    if(scrollY+innerHeight>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];
+    links.forEach(function(a){if(a.getAttribute('href')==='#'+cur.id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}
+  addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});
+  addEventListener('resize',upd);upd();
+})();
+(function(){
+  /* ---------- dane złożeń: nazwa, opis, jedna liczba lub status ---------- */
+  var INFO={
+    'P60+P66':{sub:'komora + szyjka 40 × 80 mm',key:'26 %',keyl:'głośności wystarczyło, by zgasić płomień (3 razy)'},
+    'P60+P67':{sub:'komora + szyjka 40 × 220 mm',key:'26 %',keyl:'głośności wystarczyło, by zgasić płomień (2 razy)'},
+    'P60+P71+P22':{sub:'komora + pokrywa P71 + dysza 40 mm',key:'26 %',keyl:'głośności wystarczyło (2 razy); w pełnej próbie mediana 95 W'},
+    'P60+P71+P21':{sub:'komora + pokrywa P71 + dysza 24 mm',key:'26 %',keyl:'głośności wystarczyło (2 razy, przy 55 Hz)'},
+    'P11+P21':{sub:'rura + dysza 24 mm',key:'90 W',keyl:'mediana z 15 prób, ok. 36 % mniej mocy niż P20'},
+    'P11+P22':{sub:'rura + dysza 40 mm',key:'110 W',keyl:'mediana, 6 z 6 wygaszeń przy 45–55 Hz'},
+    'P11+P20':{sub:'rura + dysza 16 mm, punkt odniesienia',key:'140 W',keyl:'mediana z 18 prób'},
+    'P60+P64':{sub:'komora + szyjka 30 × 100 mm',key:'bez zgaśnięcia',keyl:'przy 26 % głośności płomień tylko się chylił'},
+    'P60+P70':{sub:'komora + przesłona 24 mm',key:'bez zgaśnięcia',keyl:'przy 26 % głośności płomień tylko się chylił'},
+    'P60+P69':{sub:'komora + przesłona 16 mm',key:'bez zgaśnięcia',keyl:'przy 26 % głośności płomień tylko się chylił'},
+    'P11+P31':{sub:'rura + przesłona z ostrą krawędzią 24 mm',key:'bez zgaśnięcia',keyl:'płomień chylił się dopiero przy większej mocy'},
+    'P60+P65':{sub:'komora + szyjka 30 × 200 mm',key:'najsłabsza',keyl:'płomień chylił się dopiero przy największej mocy'},
+    'P60+P62':{sub:'komora + szyjka 20 × 120 mm',key:'brak danych',keyl:'badana tylko na starszym torze audio, nieporównywalna'}
+  };
+  var ORDER=Object.keys(INFO), cur=0;
+
+  var fig=document.getElementById('viewer'); if(!fig)return;
+  var cv=fig.querySelector('canvas'),load=fig.querySelector('.vload');
+  var $=function(id){return document.getElementById(id)};
+  var tabs=[];
+  ORDER.forEach(function(k,i){
+    var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.id='vt-'+i;b.setAttribute('aria-controls','vpanel');b.innerHTML='<small>'+(i+1)+'.</small> '+k;
+    b.addEventListener('click',function(){select(i)});
+    b.addEventListener('keydown',function(e){var d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();select((i+d+ORDER.length)%ORDER.length,true)});
+    document.querySelector('.vt .mt[data-grp="a"]').append(b);tabs.push(b);
+  });
+  var ASM=null,api=null;
+  function panel(){
+    var k=ORDER[cur],d=INFO[k];
+    tabs.forEach(function(t,j){var on=j===cur;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
+    $('vpanel').setAttribute('aria-labelledby','vt-'+cur);
+    $('vcap-t').textContent=k;$('vcap-s').textContent=d.sub;
+    $('v-name').textContent=k;$('v-sub').textContent=d.sub;$('v-key').textContent=d.key;$('v-keyl').textContent=d.keyl;
+  }
+  function select(i,focus){cur=i;panel();if(focus)tabs[i].focus();if(api)api.show(ORDER[i])}
+  panel();
+
+  if(!window.THREE){fig.classList.add('nogl');load.hidden=true;return}
+
+  /* ---------- wczytywanie części (format .bin: int16 pozycje, int8 normalne, uint16 indeksy) ---------- */
+  var cache={};
+  function parse(buf){
+    var dv=new DataView(buf),mn=[],sc=[],i;
+    for(i=0;i<3;i++){mn[i]=dv.getFloat32(i*4,true);sc[i]=dv.getFloat32(12+i*4,true)}
+    var nv=dv.getUint32(24,true),ni=dv.getUint32(28,true);
+    var q=new Uint16Array(buf,32,nv*3),pos=new Float32Array(nv*3);
+    for(i=0;i<nv*3;i++)pos[i]=mn[i%3]+q[i]*sc[i%3];
+    var no=32+nv*6,n8=new Int8Array(buf,no,nv*3),nor=new Float32Array(nv*3);
+    for(i=0;i<nv*3;i++)nor[i]=n8[i]/127;
+    var io=no+nv*3;if(io%2)io++;
+    var g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    g.setAttribute('normal',new THREE.BufferAttribute(nor,3));
+    g.setIndex(new THREE.BufferAttribute(new Uint16Array(buf.slice(io,io+ni*2)),1));
+    g.computeBoundingBox();return g;
+  }
+  function part(name){
+    if(!cache[name])cache[name]=fetch('models/'+name+'.bin?v=3').then(function(r){if(!r.ok)throw new Error(name+': '+r.status);return r.arrayBuffer()}).then(parse);
+    return cache[name];
+  }
+
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function mat(c,o){var p={color:c,roughness:.55,metalness:.15};for(var k in o)p[k]=o[k];return new THREE.MeshStandardMaterial(p)}
+  var M={baffle:mat(0x3a404c,{roughness:.8}),driver:mat(0x6b7280,{metalness:.55,roughness:.4}),gasket:mat(0x1f232b,{roughness:.9}),print:mat(0x4d86ff),adapter:mat(0x86a8ff),front:mat(0xffb347,{emissive:0x7a3d00,emissiveIntensity:.35})};
+  function matFor(p,front){
+    if(front)return M.front;
+    if(p==='REF_DRIVER_M64')return M.driver;if(p.indexOf('REF_GASKET')===0)return M.gasket;
+    if(p.indexOf('P05')===0)return M.adapter;return M.print;
+  }
+
+  var r;try{r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(err){fig.classList.add('nogl');load.hidden=true;return}
+  r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  var sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50);cam.position.set(0,1.2,6.2);cam.lookAt(0,0,0);
+  sc.add(new THREE.AmbientLight(0xffffff,.55));
+  var l=new THREE.DirectionalLight(0xffffff,.85);l.position.set(3,5,4);sc.add(l);
+  var l2=new THREE.DirectionalLight(0xffffff,.35);l2.position.set(-4,2,-3);sc.add(l2);
+  var rim=new THREE.PointLight(0x6aa0ff,1,20);rim.position.set(-3,-2,3);sc.add(rim);
+  var m=new THREE.Group();m.rotation.x=.35;sc.add(m);   /* m: obracany jak w szablonie */
+  var token=0,shown=null;
+  function show(k){
+    var a=ASM&&ASM[k];if(!a)return;var tk=++token;load.hidden=false;load.textContent='Wczytywanie modelu…';
+    Promise.all(a.parts.map(function(p){return part(p.p)})).then(function(geos){
+      if(tk!==token)return;
+      var fi=-1;a.parts.forEach(function(p,i){if(p.p.charAt(0)==='P')fi=i});   /* ostatnia część drukowana = wylot */
+      var g=new THREE.Group();
+      geos.forEach(function(geo,i){var p=a.parts[i],ms=new THREE.Mesh(geo,matFor(p.p,i===fi)),X=new THREE.Matrix4();X.set.apply(X,p.m);ms.matrixAutoUpdate=false;ms.matrix.copy(X);g.add(ms)});
+      var up=new THREE.Group();up.rotation.x=-Math.PI/2;up.add(g);   /* Z (CAD) w górę -> Y (three.js) */
+      var fit=new THREE.Group();fit.add(up);fit.updateMatrixWorld(true);
+      var box=new THREE.Box3().setFromObject(up),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());
+      up.position.sub(c);fit.scale.setScalar(2.7/Math.max(s.x,s.y,s.z));
+      if(shown)m.remove(shown);shown=fit;m.add(fit);load.hidden=true;
+      cv.setAttribute('aria-label','Model 3D złożenia '+k+', obracany myszką');
+    }).catch(function(e){if(tk===token){load.hidden=false;load.textContent='Nie udało się wczytać modelu.'}console.error(e)});
+  }
+  api={show:show};
+
+  var drag=false,lx=0,ly=0,sx=0,sy=0,vx=0,vy=0,ptrs={},pd=0,zt=1,z=1,D=6.2,spin=true,vis=true,hint=null,t=0,lbx=null;
+  function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;D=6.2*Math.max(1,1.1/cam.aspect);cam.updateProjectionMatrix()}
+  size();if(window.ResizeObserver)new ResizeObserver(size).observe(cv);else addEventListener('resize',size);
+  function pdist(){var k=Object.keys(ptrs);if(k.length<2)return 0;var a=ptrs[k[0]],b=ptrs[k[1]];return Math.hypot(a[0]-b[0],a[1]-b[1])}
+  function stop(){if(spin){spin=false;vy=.006}if(hint)hint.textContent='Przeciągnij, aby obrócić · kółko myszy lub dwa palce przybliżają'}
+  function zoom(f){zt=Math.max(.6,Math.min(3,zt*f))}
+  fig.querySelectorAll('.vz button').forEach(function(b){b.addEventListener('click',function(){var d=+b.dataset.z;if(d>0)zoom(1.25);else if(d<0)zoom(.8);else{zt=1;m.rotation.set(.35,0,0);spin=true;vx=vy=0}})});
+  cv.addEventListener('pointerdown',function(e){ptrs[e.pointerId]=[e.clientX,e.clientY];if(Object.keys(ptrs).length>1){drag=false;pd=pdist();return}if(!spin){vx=vy=0}stop();drag=true;lx=sx=e.clientX;ly=sy=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',function(e){if(ptrs[e.pointerId])ptrs[e.pointerId]=[e.clientX,e.clientY];if(pd&&Object.keys(ptrs).length>1){var nd=pdist();zoom(nd/pd);pd=nd;return}if(!drag)return;var dx=(e.clientX-lx)*.01,dy=(e.clientY-ly)*.01;m.rotation.y+=dx;m.rotation.x=Math.max(-1.4,Math.min(1.4,m.rotation.x+dy));vy=dx;vx=dy;lx=e.clientX;ly=e.clientY});
+  cv.addEventListener('pointerup',function(e){var n=Object.keys(ptrs).length;delete ptrs[e.pointerId];pd=0;drag=false;if(n===1&&!cv.closest('.lbk')&&Math.hypot(e.clientX-sx,e.clientY-sy)<6)openLb()});
+  cv.addEventListener('pointercancel',function(e){delete ptrs[e.pointerId];pd=0;drag=false});
+  cv.addEventListener('wheel',function(e){if(!cv.closest('.lbk'))return;e.preventDefault();zoom(Math.exp(-e.deltaY*.0015))},{passive:false});
+  cv.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!cv.closest('.lbk')){openLb();e.preventDefault();return}
+    if(e.key==='+'||e.key==='='){zoom(1.2);e.preventDefault();return}if(e.key==='-'){zoom(.83);e.preventDefault();return}
+    var k={ArrowLeft:[0,-.2],ArrowRight:[0,.2],ArrowUp:[-.2,0],ArrowDown:[.2,0]}[e.key];
+    if(k){stop();vx=k[0]*.15;vy=k[1]*.15;e.preventDefault()}});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(en){vis=en[0].isIntersecting||!!cv.closest('.lbk')}).observe(cv);
+  function el(tg,c){var e=document.createElement(tg);e.className=c;return e}
+  function openLb(){
+    var closing=false,anchor=document.createComment('cv');
+    fig.style.height=fig.offsetHeight+'px';cv.parentNode.insertBefore(anchor,cv);
+    var bk=el('div','lbk'),lb=el('div','lb'),x=el('button','lb-x'),tt=el('div','lb-t'),h=el('div','lb-h'),bar=el('div','vlbar');
+    bk.setAttribute('role','dialog');bk.setAttribute('aria-modal','true');
+    x.type='button';x.textContent='×';x.setAttribute('aria-label','Zamknij');
+    function ttl(){tt.textContent=ORDER[cur];bar.textContent=INFO[ORDER[cur]].key+' · '+INFO[ORDER[cur]].keyl;bk.setAttribute('aria-label','Złożenie '+ORDER[cur])}
+    ttl();lbx=ttl;h.textContent='Kliknij model, aby zatrzymać obrót';
+    lb.append(cv);bk.append(lb,tt,bar,x,h);
+    [['‹',-1,'lb-p','Poprzednie złożenie'],['›',1,'lb-n','Następne złożenie']].forEach(function(d){var b2=el('button',d[2]+' lb-s');b2.type='button';b2.textContent=d[0];b2.setAttribute('aria-label',d[3]);b2.addEventListener('click',function(){select((cur+d[1]+ORDER.length)%ORDER.length);ttl()});bk.append(b2)});
+    document.body.append(bk);document.body.style.overflow='hidden';vis=true;
+    spin=true;vx=vy=0;zt=1;hint=h;x.focus();try{navigator.vibrate&&navigator.vibrate(8);(history.state&&history.state.lb)||history.pushState({lb:1},'','#powieksz')}catch(_){}
+    function close(fp){
+      if(closing)return;closing=true;lbx=null;document.removeEventListener('keydown',esc);removeEventListener('popstate',pop);if(fp!==true&&history.state&&history.state.lb){try{history.back()}catch(_){}}hint=null;zt=1;bk.classList.add('out');
+      setTimeout(function(){bk.remove();document.body.style.overflow='';anchor.parentNode.insertBefore(cv,anchor);anchor.remove();fig.style.height='';spin=true;vx=vy=0;size()},calm?0:220);
+    }
+    function esc(e){if(e.key==='Escape')close();else if(e.key==='PageDown'){select((cur+1)%ORDER.length);ttl()}else if(e.key==='PageUp'){select((cur-1+ORDER.length)%ORDER.length);ttl()}}
+    function pop(){close(true)}addEventListener('popstate',pop);
+    document.addEventListener('keydown',esc);x.addEventListener('click',close);
+    bk.addEventListener('click',function(e){if(e.target===bk)close()});
+    setTimeout(size,30);
+  }
+  (function loop(){
+    requestAnimationFrame(loop);if(!vis)return;
+    if(!drag){
+      if(spin){if(!calm)m.rotation.y+=.006}
+      else{m.rotation.y+=vy;m.rotation.x=Math.max(-1.4,Math.min(1.4,m.rotation.x+vx));vy*=.94;vx*=.94}
+    }
+    z+=(zt-z)*.15;cam.position.set(0,1.2,6.2).multiplyScalar(D/6.2/z);cam.lookAt(0,0,0);
+    if(!calm){t+=.016;m.position.y=Math.sin(t*1.3)*.06}
+    r.render(sc,cam);
+  })();
+  window.__viewer={renderer:r,scene:sc,group:m,camera:cam};
+
+  fetch('models/assemblies.json?v=3').then(function(r){if(!r.ok)throw new Error('assemblies.json: '+r.status);return r.json()}).then(function(j){ASM=j;panel();show(ORDER[cur])}).catch(function(e){load.textContent='Nie udało się wczytać listy złożeń.';console.error(e)});
+})();
+
+/* ---------- powiększanie obrazów (ten sam styl lightboxa co modele) ---------- */
+(function(){
+  var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var shots=[].slice.call(document.querySelectorAll('.shot button'));
+  function el(t,c){var e=document.createElement(t);e.className=c;return e}
+  function open(i,back){
+    var closing=false,b=shots[i],img=b.querySelector('img'),cap=b.parentNode.querySelector('figcaption');
+    var bk=el('div','lbk'),lb=el('div','lb pic'),x=el('button','lb-x'),pic=new Image(),c=el('div','cap');
+    bk.setAttribute('role','dialog');bk.setAttribute('aria-modal','true');bk.setAttribute('aria-label',img.alt);
+    pic.src=img.getAttribute('src');pic.alt=img.alt;c.textContent=cap?cap.textContent:'';
+    x.type='button';x.textContent='×';x.setAttribute('aria-label','Zamknij');
+    lb.append(pic,c);bk.append(lb,x);
+    var grp=[].slice.call(b.closest('.wrap').querySelectorAll('.shot button')),gi=grp.indexOf(b);
+    if(grp.length>1)[['‹',-1,'lb-p','Poprzedni obraz'],['›',1,'lb-n','Następny obraz']].forEach(function(d){var b2=el('button',d[2]+' lb-s');b2.type='button';b2.textContent=d[0];b2.setAttribute('aria-label',d[3]);b2.addEventListener('click',function(){var nx=grp[(gi+d[1]+grp.length)%grp.length];close(true,true);setTimeout(function(){open(shots.indexOf(nx),b)},calm?10:240)});bk.append(b2)});
+    document.body.append(bk);document.body.style.overflow='hidden';x.focus();
+    try{(history.state&&history.state.lb)||history.pushState({lb:1},'','#powieksz')}catch(_){}
+    function close(fp,keep){
+      if(closing)return;closing=true;document.removeEventListener('keydown',esc);removeEventListener('popstate',pop);
+      if(fp!==true&&history.state&&history.state.lb){try{history.back()}catch(_){}}
+      bk.classList.add('out');setTimeout(function(){bk.remove();if(!keep){document.body.style.overflow='';(back||b).focus({preventScroll:true})}},calm?0:220);
+    }
+    function esc(e){if(e.key==='Escape')close();else if(e.key==='ArrowRight'&&grp.length>1)bk.querySelector('.lb-n').click();else if(e.key==='ArrowLeft'&&grp.length>1)bk.querySelector('.lb-p').click()}
+    function pop(){close(true)}addEventListener('popstate',pop);
+    document.addEventListener('keydown',esc);x.addEventListener('click',close);
+    bk.addEventListener('click',function(e){if(e.target===bk||e.target===lb)close()});
+  }
+  shots.forEach(function(b,i){b.addEventListener('click',function(){open(i)})});
+})();
+</script>
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function fly(host,n,logo){
+    if(!host)return;
+    var cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');
+    cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0';
+    host.insertBefore(cv,host.firstChild);
+    var cx=cv.getContext('2d'),W=0,H=0,fl=[],sp=[],mx=-1e3,my=-1e3,run=true,last=0;
+    function size(){var r=host.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+    size();n=Math.max(8,Math.round(n*Math.min(1,W*H/900000)));
+    for(var i=0;i<n;i++)fl.push({x:Math.random()*W,y:Math.random()*H,a:Math.random()*6.28,s:.15+Math.random()*.35,p:Math.random()*6.28,f:.6+Math.random()*1.2,r:2+Math.random()*2});
+    if(window.ResizeObserver)new ResizeObserver(size).observe(host);else addEventListener('resize',size);
+    host.addEventListener('pointermove',function(e){var r=host.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+    host.addEventListener('pointerleave',function(){mx=my=-1e3});
+    function glow(x,y,rad,al,col){var g=cx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,'rgba('+col+','+al+')');g.addColorStop(1,'rgba('+col+',0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,rad,0,6.283);cx.fill()}
+    function frame(t){
+      if(!reduce)requestAnimationFrame(frame);
+      if(!run)return;
+      var dt=Math.min((t-last)/16.7,3)||1;last=t;cx.clearRect(0,0,W,H);
+      fl.forEach(function(f){
+        if(!reduce){
+          f.a+=(Math.random()-.5)*.25*dt;
+          var dx=f.x-mx,dy=f.y-my,d=Math.hypot(dx,dy)||1;
+          if(d<220){var k=d<80?1.4*(1-d/80):-.3*(1-d/220);f.x+=dx/d*k*dt;f.y+=dy/d*k*dt}
+          f.x+=Math.cos(f.a)*f.s*dt;f.y+=Math.sin(f.a)*f.s*dt;
+          if(f.x<-20)f.x=W+20;if(f.x>W+20)f.x=-20;if(f.y<-20)f.y=H+20;if(f.y>H+20)f.y=-20;
+        }
+        var b=reduce?.6:Math.max(0,Math.sin(t*.001*f.f+f.p));b=b*b;
+        glow(f.x,f.y,f.r*10,.85*b+.08,'255,210,122');
+        cx.fillStyle='rgba(255,244,200,'+(.35+.65*b)+')';cx.beginPath();cx.arc(f.x,f.y,f.r*.6,0,6.283);cx.fill();
+      });
+      if(logo&&!reduce){
+        var lr=logo.getBoundingClientRect(),hr=host.getBoundingClientRect();
+        if(sp.length<40&&lr.width)[.15,.85].forEach(function(px){if(Math.random()<.07*dt)sp.push({x:lr.left-hr.left+lr.width*px+(Math.random()-.5)*lr.width*.08,y:lr.top-hr.top+lr.height*(.05+Math.random()*.15),vx:(Math.random()-.5)*.3,vy:-(.4+Math.random()*.7),l:1,r:1.4+Math.random()*2})});
+        sp=sp.filter(function(s){s.x+=s.vx+Math.sin(t*.004+s.y*.05)*.15*dt;s.y+=s.vy*dt;s.l-=.007*dt;if(s.l<=0)return false;glow(s.x,s.y,s.r*9,.9*s.l,'255,170,60');cx.fillStyle='rgba(255,230,160,'+s.l+')';cx.beginPath();cx.arc(s.x,s.y,s.r*.55,0,6.283);cx.fill();return true});
+      }
+    }
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){run=e[0].isIntersecting}).observe(host);
+    requestAnimationFrame(frame);
+  }
+  fly(document.getElementById('hero'),30,document.querySelector('.perch img'));
+  fly(document.querySelector('footer'),8,null);
+})();
+</script>
+<script>
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,top=document.querySelector('.top'),tk=false;
+  function prog(){tk=false;var m=document.documentElement.scrollHeight-innerHeight;top.style.setProperty('--p',m>0?Math.min(1,scrollY/m):0)}
+  addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(prog)}},{passive:true});prog();
+  if('IntersectionObserver' in window&&!reduce){
+    var els=[].slice.call(document.querySelectorAll('.rows li,.steps li,.model,.big,.facts li,h2.hl,.shot,.links a,.links .lk'));
+    els.forEach(function(e,i){e.classList.add('rv');e.style.setProperty('--d',(i%4)*.08+'s')});
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.15});
+    els.forEach(function(e){io.observe(e)});
+  }
+})();
+</script>
+<script>
+(function(){
+  var hero=document.getElementById('hero'),tk=false;
+  function fill(){tk=false;var hh=hero.offsetHeight||1;hero.style.setProperty('--hp',Math.max(0,Math.min(1,scrollY/(hh*.6))))}
+  addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(fill)}},{passive:true});fill();
+})();
+</script>
+</body>
+</html>
